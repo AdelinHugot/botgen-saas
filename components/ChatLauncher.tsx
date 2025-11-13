@@ -9,12 +9,24 @@ interface ChatLauncherProps {
 export const ChatLauncher: React.FC<ChatLauncherProps> = ({ chatbotId }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Notify parent window when chat opens/closes
+  // Update parent window pointer-events based on chat state
   useEffect(() => {
     if (window.parent !== window) {
+      // Set pointer-events on parent iframe element
+      const script = `
+        (function() {
+          const iframes = document.querySelectorAll('iframe');
+          iframes.forEach(iframe => {
+            if (iframe.src && iframe.src.includes('botgen')) {
+              iframe.style.pointerEvents = '${isOpen ? 'auto' : 'none'}';
+            }
+          });
+        })();
+      `;
       window.parent.postMessage(
         {
-          type: isOpen ? 'BOTGEN_CHAT_OPENED' : 'BOTGEN_CHAT_CLOSED'
+          type: 'BOTGEN_POINTER_EVENTS',
+          pointerEvents: isOpen ? 'auto' : 'none'
         },
         '*'
       );
@@ -25,7 +37,8 @@ export const ChatLauncher: React.FC<ChatLauncherProps> = ({ chatbotId }) => {
     if (window.parent !== window) {
       window.parent.postMessage(
         {
-          type: 'BOTGEN_LAUNCHER_HOVER'
+          type: 'BOTGEN_POINTER_EVENTS',
+          pointerEvents: 'auto'
         },
         '*'
       );

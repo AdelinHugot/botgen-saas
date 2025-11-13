@@ -1,13 +1,12 @@
 # BotGen Widget Integration Guide
 
-## Quick Integration (Recommended)
+## Quick Integration (Ultra Simple!)
 
 Pour intégrer le chatbot widget sur ton site, colle ce code **juste avant la balise `</body>` de fermeture**:
 
 ```html
 <!-- BotGen Chat Widget -->
 <iframe
-  id="botgen-widget"
   src="https://botgen.netlify.app/#/widget?bot=YOUR_BOT_ID_HERE"
   style="
     position: fixed;
@@ -21,29 +20,19 @@ Pour intégrer le chatbot widget sur ton site, colle ce code **juste avant la ba
     z-index: 9999;
     overflow: hidden;
   "
-  allow="camera; microphone"
 ></iframe>
 
 <script>
-  // Make iframe clickable only when needed
-  document.addEventListener('DOMContentLoaded', () => {
-    const iframe = document.getElementById('botgen-widget');
-
-    // Listen for messages from the iframe
-    window.addEventListener('message', (event) => {
-      // Only accept messages from our botgen app
-      if (event.origin !== 'https://botgen.netlify.app' && event.origin !== 'http://localhost:3000') {
-        return;
-      }
-
-      if (event.data.type === 'BOTGEN_CHAT_OPENED') {
-        iframe.style.pointerEvents = 'auto';
-      } else if (event.data.type === 'BOTGEN_CHAT_CLOSED') {
-        iframe.style.pointerEvents = 'none';
-      } else if (event.data.type === 'BOTGEN_LAUNCHER_HOVER') {
-        iframe.style.pointerEvents = 'auto';
-      }
-    });
+  // Handle pointer events for the iframe
+  window.addEventListener('message', (event) => {
+    if (event.data.type === 'BOTGEN_POINTER_EVENTS') {
+      const iframes = document.querySelectorAll('iframe');
+      iframes.forEach(iframe => {
+        if (iframe.src && iframe.src.includes('botgen')) {
+          iframe.style.pointerEvents = event.data.pointerEvents;
+        }
+      });
+    }
   });
 </script>
 ```
@@ -140,7 +129,6 @@ z-index: 9999; /* Augmente ou diminue selon tes besoins */
 
   <!-- BotGen Widget - À la fin avant </body> -->
   <iframe
-    id="botgen-widget"
     src="https://botgen.netlify.app/#/widget?bot=YOUR_BOT_ID_HERE"
     style="
       position: fixed;
@@ -154,22 +142,18 @@ z-index: 9999; /* Augmente ou diminue selon tes besoins */
       z-index: 9999;
       overflow: hidden;
     "
-    allow="camera; microphone"
   ></iframe>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const iframe = document.getElementById('botgen-widget');
-      window.addEventListener('message', (event) => {
-        if (event.origin !== 'https://botgen.netlify.app' && event.origin !== 'http://localhost:3000') {
-          return;
-        }
-        if (event.data.type === 'BOTGEN_CHAT_OPENED' || event.data.type === 'BOTGEN_LAUNCHER_HOVER') {
-          iframe.style.pointerEvents = 'auto';
-        } else if (event.data.type === 'BOTGEN_CHAT_CLOSED') {
-          iframe.style.pointerEvents = 'none';
-        }
-      });
+    window.addEventListener('message', (event) => {
+      if (event.data.type === 'BOTGEN_POINTER_EVENTS') {
+        const iframes = document.querySelectorAll('iframe');
+        iframes.forEach(iframe => {
+          if (iframe.src && iframe.src.includes('botgen')) {
+            iframe.style.pointerEvents = event.data.pointerEvents;
+          }
+        });
+      }
     });
   </script>
 </body>
