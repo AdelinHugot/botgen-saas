@@ -1,0 +1,56 @@
+<!-- BotGen Widget Embed Script -->
+<!-- Place this code just before </body> in your website -->
+
+<!-- Iframe Container -->
+<iframe
+  id="botgen-widget"
+  src="https://botgen.netlify.app/#/widget?bot=YOUR_BOT_ID_HERE"
+  style="
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  "
+  allow="camera; microphone"
+></iframe>
+
+<style>
+  /* Allow pointer events only on the bubble and modal */
+  #botgen-widget {
+    pointer-events: none;
+  }
+
+  /* This CSS will be injected into the iframe via postMessage */
+</style>
+
+<script>
+  // Make iframe clickable only when needed
+  document.addEventListener('DOMContentLoaded', () => {
+    const iframe = document.getElementById('botgen-widget');
+
+    // Listen for messages from the iframe
+    window.addEventListener('message', (event) => {
+      // Only accept messages from our botgen app
+      if (event.origin !== 'https://botgen.netlify.app' && event.origin !== 'http://localhost:3000') {
+        return;
+      }
+
+      if (event.data.type === 'BOTGEN_CHAT_OPENED') {
+        // Chat is opened - enable pointer events
+        iframe.style.pointerEvents = 'auto';
+      } else if (event.data.type === 'BOTGEN_CHAT_CLOSED') {
+        // Chat is closed - disable pointer events
+        iframe.style.pointerEvents = 'none';
+      } else if (event.data.type === 'BOTGEN_LAUNCHER_HOVER') {
+        // Hovering over launcher - enable pointer events
+        iframe.style.pointerEvents = 'auto';
+      }
+    });
+  });
+</script>

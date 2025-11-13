@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ChatWidget from './ChatWidget';
 import { SendIcon } from './icons';
 
@@ -9,12 +9,36 @@ interface ChatLauncherProps {
 export const ChatLauncher: React.FC<ChatLauncherProps> = ({ chatbotId }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  // Notify parent window when chat opens/closes
+  useEffect(() => {
+    if (window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: isOpen ? 'BOTGEN_CHAT_OPENED' : 'BOTGEN_CHAT_CLOSED'
+        },
+        '*'
+      );
+    }
+  }, [isOpen]);
+
+  const handleLauncherHover = () => {
+    if (window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'BOTGEN_LAUNCHER_HOVER'
+        },
+        '*'
+      );
+    }
+  };
+
   return (
     <>
       {/* Launcher Button - Fixed bubble */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
+          onMouseEnter={handleLauncherHover}
           className="fixed bottom-6 right-6 z-40 group"
           title="Ouvrir le chat"
           aria-label="Ouvrir le chat"
