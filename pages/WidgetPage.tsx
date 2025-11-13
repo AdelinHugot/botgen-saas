@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import ChatWidget from '../components/ChatWidget';
+import { ChatLauncher } from '../components/ChatLauncher';
 
 const WidgetPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -15,7 +15,12 @@ const WidgetPage: React.FC = () => {
     );
   }
 
-  return <ChatWidget chatbotId={botId} />;
+  // Return empty page with launcher as floating bubble
+  return (
+    <div className="w-full h-screen bg-transparent">
+      <ChatLauncher chatbotId={botId} />
+    </div>
+  );
 };
 
 export default WidgetPage;
