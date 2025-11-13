@@ -1,0 +1,5 @@
+{
+  "name": "SaaS AI Chatbot Platform",
+  "description": "A dashboard to manage client-facing AI chatbots and a widget to deploy them on client websites.",
+  "requestFramePermissions": []
+}
